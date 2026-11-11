@@ -1550,10 +1550,11 @@ async function saveBookingPhone(bookingId, phone) {
     isBusy = true;
     setStatus(els.dataStatus, 'info', 'Speichere Telefonnummer ...');
     const client = await ensureSupabaseReady();
-    const { error } = await client
-      .from('wm_bookings')
-      .update({ customer_phone: String(phone || '').trim() || null })
-      .eq('id', bookingId);
+    // Seit 11.11.2026: Speichern über sichere Funktion (Helfer dürfen nur eine fehlende Nummer ergänzen)
+    const { error } = await client.rpc('wm_helper_set_booking_phone', {
+      p_booking_id: bookingId,
+      p_phone: String(phone || '').trim()
+    });
     if (error) throw error;
     setStatus(els.dataStatus, 'success', 'Telefonnummer gespeichert.');
     await loadBookings();
